@@ -12,6 +12,7 @@
             <div id="tab-header">For My Chhoti - Most Precious Gift I Ever Got In My Life</div>
             <div id="tab-buttons">
                 <button class="tab-btn active" data-tab="story">Our Story</button>
+                <button class="tab-btn" data-tab="video-memories">Video Memories</button>
                 <button class="tab-btn" data-tab="audio-memories">Audio Memories</button>
                 <button class="tab-btn" data-tab="gallery">Photo Gallery</button>
                 <button class="tab-btn" data-tab="dreams">Dreamed Moments</button>
@@ -27,6 +28,7 @@
     // 3. Create Containers for Other Tabs
     function createOtherTabs() {
         const panels = [
+            { id: 'video-memories-panel', title: 'Our Video Memories' },
             { id: 'audio-memories-panel', title: 'Our Call Recordings & Audio Memories' },
             { id: 'gallery-panel', title: 'Our Precious Memories' },
             { id: 'dreams-panel', title: 'Moments I Dream Of' },

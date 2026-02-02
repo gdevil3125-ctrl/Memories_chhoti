@@ -7,6 +7,7 @@
     let audioLoaded = false;
     let galleryLoaded = false;
     let dreamsLoaded = false;
+    let videosLoaded = false;
 
     // Listen for tab changes
     window.addEventListener('tabChanged', (e) => {
@@ -14,6 +15,7 @@
         if (tab === 'audio-memories' && !audioLoaded) loadAudioMemories();
         if (tab === 'gallery' && !galleryLoaded) loadGallery();
         if (tab === 'dreams' && !dreamsLoaded) loadDreams();
+        if (tab === 'video-memories' && !videosLoaded) loadVideos();
     });
 
     // 1. Load Audio Memories
@@ -126,22 +128,7 @@
                             });
 
                             grid.appendChild(polaroid);
-                            break; // Found this number (with this prefix/ext), move to next 'prefix'?? 
-                            // Actually we want to stop checking other extensions for this specific 'i' + 'prefix' combo?
-                            // But usually i is the unique ID. 
-                            // If we have photo1.jpg AND pic1.jpg, do we show both?
-                            // My loop structure: i -> prefix -> ext.
-                            // If I break here, I continue to next ext? No, I want to continue to next PREFIX?
-                            // Or next I?
-                            // Let's assume unique ID 'i' is key.
-                            // But user might have pic1 and photo1.
-                            // I should probably finding ANY match for 'i' breaks to next 'i'?
-                            // Or just find EVERYTHING?
-                            // Finding everything is safer.
-                            // But duplicates?
-                            // I'll leave 'break' out to find everything?
-                            // No, if I have pic1.jpg and pic1.png (same image), show both?
-                            // I'll break to next ext.
+                            break;
                         }
                     } catch (e) { }
                 }
@@ -177,6 +164,77 @@
             } catch (e) { }
         }
         dreamsLoaded = true;
+    }
+
+    // 4. Load Videos
+    async function loadVideos() {
+        const container = document.getElementById('video-memories-panel-content');
+        if (!container) return;
+
+        const grid = document.createElement('div');
+        grid.style.cssText = `
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 10px;
+        `;
+        container.appendChild(grid);
+
+        let currentlyPlaying = null;
+
+        // Try to find up to 20 video files
+        for (let i = 1; i <= 20; i++) {
+            const fileName = `video/video${i}.mp4`;
+            try {
+                const res = await fetch(fileName, { method: 'HEAD' });
+                if (res.ok) {
+                    const card = document.createElement('div');
+                    card.style.cssText = `
+                        background: var(--white);
+                        padding: 15px;
+                        border-radius: 15px;
+                        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+                        border: 3px solid var(--pink-soft);
+                        transition: all 0.3s ease;
+                        position: relative;
+                    `;
+                    card.innerHTML = `
+                        <video controls style="width: 100%; max-height: 400px; border-radius: 10px; background: #000;">
+                            <source src="${fileName}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                        <div style="text-align: center; margin-top: 12px; font-family: 'Kalam', cursive; font-size: 1.1rem; color: var(--text); font-weight: 600;">
+                            Video Memory ${i} 💕
+                        </div>
+                    `;
+
+                    // Add hover effect
+                    card.addEventListener('mouseenter', () => {
+                        card.style.transform = 'translateY(-5px)';
+                        card.style.boxShadow = '0 15px 40px rgba(255, 105, 180, 0.25)';
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = '';
+                        card.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.12)';
+                    });
+
+                    const video = card.querySelector('video');
+                    video.addEventListener('play', () => {
+                        if (currentlyPlaying && currentlyPlaying !== video) {
+                            currentlyPlaying.pause();
+                        }
+                        // Also pause any audio if playing
+                        document.querySelectorAll('audio').forEach(a => a.pause());
+                        document.querySelectorAll('.play-btn').forEach(b => b.textContent = '▶');
+
+                        currentlyPlaying = video;
+                    });
+
+                    grid.appendChild(card);
+                }
+            } catch (e) { }
+        }
+        videosLoaded = true;
     }
 
 })();
